@@ -1,5 +1,6 @@
 package br.com.backendjava.produto;
 
+import br.com.backendjava.dto.ProdutoRequestDTO;
 import br.com.backendjava.dto.ProdutoResponseDTO;
 import br.com.backendjava.model.Produto;
 import br.com.backendjava.repository.ProdutoRepository;
@@ -9,6 +10,7 @@ import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -16,7 +18,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @QuarkusTest
 public class ProdutoServiceTest {
@@ -73,7 +75,40 @@ public class ProdutoServiceTest {
         assertThrows(IllegalArgumentException.class, () -> produtoService.buscarProdutoPorId(1L));
     }
 
+    @Test
+    void adicionarProdutoTest() {
+        ProdutoRequestDTO produtoRequestDTO = new ProdutoRequestDTO(
+                "TV 49",
+                "TV de 49 polegadas",
+                86L
+        );
 
+
+        ProdutoResponseDTO produtoResponseDTO = produtoService.adicionarProduto(produtoRequestDTO);
+
+        verify(produtoRepository).persist(Mockito.any(Produto.class));
+
+        assertEquals(produtoResponseDTO.nome(), produtoRequestDTO.nome());
+        assertEquals(produtoResponseDTO.descricao(), produtoRequestDTO.descricao());
+        assertEquals(produtoResponseDTO.unidades(), produtoRequestDTO.unidades());
+    }
+
+    @Test
+    void removerProdutoPorIdTest() {
+        when(produtoRepository.findById(2L)).thenReturn(produto2);
+
+        ProdutoResponseDTO produtoResponseDTO = produtoService.removerProdutoPorId(2L);
+
+        verify(produtoRepository).delete(produto2);
+
+        assertEquals(produtoResponseDTO.id(), produto2.getId());
+    }
+
+    @Test
+    void removerProdutoNaoEncontradoTest() {
+        when(produtoRepository.findById(2L)).thenReturn(null);
+        assertThrows(IllegalArgumentException.class, () -> produtoService.removerProdutoPorId(2L));
+    }
 
     // 🔥 helper pra setar ID (resolve seu problema de private)
     private void setId(Produto produto, Long id) throws Exception {
@@ -81,4 +116,6 @@ public class ProdutoServiceTest {
         field.setAccessible(true);
         field.set(produto, id);
     }
+
+
 }

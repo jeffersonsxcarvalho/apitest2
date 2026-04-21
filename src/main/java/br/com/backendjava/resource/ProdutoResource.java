@@ -29,14 +29,12 @@ public class ProdutoResource {
     }
 
     @POST
-    @Transactional
     public Response adicionarProduto(ProdutoRequestDTO produtoRequestDTO) {
         return Response.ok(produtoService.adicionarProduto(produtoRequestDTO)).build();
     }
 
     @DELETE
     @Path("/{id}")
-    @Transactional
     public Response removerProdutoPorId(@PathParam("id") Long id) {
         return Response.ok(produtoService.removerProdutoPorId(id)).build();
     }
